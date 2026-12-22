@@ -1,0 +1,44 @@
+{
+  "name": "atlastrack",
+  "version": "1.0.0",
+  "description": "Atlas personal de viajes con mapas, cronología y exportación de vídeo",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --experimental-strip-types --test scripts/data.test.ts",
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test:browser": "node scripts/browser.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@playwright/test": "1.66.1",
+    "@supabase/supabase-js": "2.121.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/d3-geo": "3.1.1",
+    "@types/papaparse": "5.5.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/topojson-client": "3.1.5",
+    "@vitejs/plugin-react": "6.3.1",
+    "d3-geo": "3.1.2",
+    "flag-icons": "7.9.0",
+    "lucide-react": "1.94.0",
+    "maplibre-gl": "6.23.1",
+    "papaparse": "5.7.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5",
+    "topojson-client": "3.1.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "world-atlas": "2.0.2"
+  },
+  "devDependencies": {
+    "world-countries": "5.1.0"
+  },
+  "private": true
+}

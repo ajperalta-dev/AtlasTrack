@@ -1,0 +1,7 @@
+Geometría política: Natural Earth, dominio público, https://www.naturalearthdata.com/
+Conversión TopoJSON: world-atlas, https://github.com/topojson/world-atlas
+Relieve terrestre: https://github.com/vasturiano/three-globe/blob/master/example/img/earth-topology.png
+Banderas: flag-icons, MIT, https://github.com/lipis/flag-icons
+Catálogo de países: world-countries, ODbL, https://github.com/mledoze/countries
+Coordenadas de ciudades: GeoNames, recopiladas desde GeoNames (CC BY 4.0), https://www.geonames.org/ · licencia https://creativecommons.org/licenses/by/4.0/
+
