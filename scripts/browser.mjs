@@ -59,17 +59,36 @@ async function exercise(engine, name, mobile) {
       "El acercamiento debe ampliar la ciudad.",
     );
     await p.getByTitle("Pausar", { exact: true }).click();
-    await p.waitForFunction(
-      (routeZoom) =>
-        Math.abs(
-          Number(
-            document.querySelector(".map-stage")?.getAttribute("data-camera-zoom"),
-          ) - routeZoom,
-        ) < 0.2,
-      initialZoom,
-      { timeout: 6000 },
-    );
+    if (await p.locator(".gl-map canvas").count()) {
+      const pausedZoom = Number(await p.locator(".map-stage").getAttribute("data-camera-zoom"));
+      await p.waitForTimeout(350);
+      const settledZoom = Number(await p.locator(".map-stage").getAttribute("data-camera-zoom"));
+      assert.ok(Math.abs(settledZoom - pausedZoom) < 0.25, "La pausa mantiene la cámara de seguimiento.");
+    }
     assert.ok(+(await p.locator(".day-count b").innerText()) > 1);
+    if (name === "Chrome") {
+      const { stops } = JSON.parse(await fs.readFile("public/itinerario_2026_detallado.json", "utf8"));
+      const originDate = Date.parse(stops[0].arrival);
+      const seekToLeg = async (index) => {
+        const time = (Date.parse(stops[index].arrival) - originDate) / 86400000 - 0.5;
+        await p.getByRole("slider").evaluate((slider, value) => {
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(slider, String(value));
+          slider.dispatchEvent(new Event("input", { bubbles: true }));
+          slider.dispatchEvent(new Event("change", { bubbles: true }));
+        }, time);
+      };
+      for (const mode of ["barco", "avión", "moto", "coche", "tren", "caminata"]) {
+        await seekToLeg(stops.findIndex((stop, i) => i > 0 && stop.mode === mode));
+        await p.locator(`.cinematic-marker[data-transport="${mode}"]`).waitFor();
+      }
+      await seekToLeg(1);
+      await p.waitForFunction(() => Number(document.querySelector(".map-stage").dataset.cameraZoom) > 7);
+      const shortZoom = Number(await p.locator(".map-stage").getAttribute("data-camera-zoom"));
+      await seekToLeg(stops.findIndex((stop) => stop.city === "Barcelona"));
+      await p.waitForFunction(() => Number(document.querySelector(".map-stage").dataset.cameraZoom) < 3);
+      const longZoom = Number(await p.locator(".map-stage").getAttribute("data-camera-zoom"));
+      assert.ok(shortZoom - longZoom > 3, "La cámara debe abrirse en los vuelos largos.");
+    }
     await p.getByTitle("Cambiar velocidad").click();
     assert.equal(await p.locator(".speed").innerText(), "2×");
     await p.getByTitle("Reiniciar recorrido").click();

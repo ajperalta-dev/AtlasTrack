@@ -9,20 +9,34 @@ import {
   Map as MapIcon,
   Globe2,
   Navigation2,
+  Plane, Motorbike, CarFront, TrainFront, Ship, Footprints, MapPin,
 } from "lucide-react";
 import { paint, project, home, terrain, boundaries } from "./cartography";
-import { type Trip, frameOffsets, refs, legFraction } from "./data";
-import type { Map as GLMap } from "maplibre-gl";
+import { type Trip, type Stop, frameOffsets, refs, legFraction, distance, flag } from "./data";
+import { renderToStaticMarkup } from "react-dom/server";
+import "maplibre-gl/dist/maplibre-gl.css";
+import type { Map as GLMap, Marker } from "maplibre-gl";
+
+const vehicleIcons = { avión: Plane, moto: Motorbike, coche: CarFront, tren: TrainFront, barco: Ship, caminata: Footprints, "sin registrar": MapPin };
+
+function legPoint(a: Stop, b: Stop, t: number): [number, number] {
+  const delta = ((b.lon - a.lon + 540) % 360) - 180;
+  const lift = b.mode === "avión" ? Math.min(16, Math.abs(delta) * 0.1) : 0;
+  return [a.lon + delta * t, Math.max(-85, Math.min(85, a.lat + (b.lat - a.lat) * t + Math.sin(Math.PI * t) * lift))];
+}
+
+function followZoom(a: Stop, b: Stop, t: number) {
+  const km = distance(a, b);
+  const travelZoom = Math.max(1.25, Math.min(8.5, Math.log2(18000 / Math.max(20, km))));
+  // Keep a close view at departure and arrival, widening progressively during long legs.
+  const spread = Math.sin(Math.PI * t) ** 0.7;
+  return 8.5 + (travelZoom - 8.5) * spread;
+}
 function curvedRoute(stops: Trip["stops"]) {
   const features = [];
   for (let i = 1; i < stops.length; i++) {
     const a = stops[i - 1], b = stops[i];
-    let delta = ((b.lon - a.lon + 540) % 360) - 180;
-    const coords: [number, number][] = [];
-    for (let n = 0; n <= 32; n++) {
-      const t = n / 32;
-      coords.push([a.lon + delta * t, a.lat + (b.lat - a.lat) * t + Math.sin(Math.PI * t) * Math.min(16, Math.abs(delta) * 0.1)]);
-    }
+    const coords = Array.from({ length: 65 }, (_, n) => legPoint(a, b, n / 64));
     features.push({ type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: coords } });
   }
   return { type: "FeatureCollection" as const, features };
@@ -48,6 +62,10 @@ export default function TravelMap({
     glBox = useRef<HTMLDivElement>(null),
     gl = useRef<GLMap | null>(null);
   const [inspected, inspect] = useState("");
+  const traveller = useRef<Marker | null>(null);
+  const markerMode = useRef("");
+  const lastFollow = useRef(0);
+  const previousTime = useRef<number | null>(null);
   const pulseQueue = useRef<number[]>([]),
     pulseRunning = useRef(false),
     pulseVersion = useRef(0),
@@ -141,7 +159,7 @@ export default function TravelMap({
     [trip.id],
   );
   useEffect(() => {
-    if (!active || overview || !playing) {
+    if (globe || !active || overview || !playing) {
       lastPlaybackIndex.current = idx;
       wasPlaying.current = false;
       return;
@@ -168,20 +186,8 @@ export default function TravelMap({
             y: arrival.lat,
             z: Math.min(9, Math.max(routeCamera.z * 3.4, 4.5)),
           };
-          if (globe)
-            gl.current?.easeTo({
-              center: [close.x, close.y],
-              zoom: 5,
-              duration: 320,
-            });
           await tweenCamera(close, 320, version);
           if (version !== pulseVersion.current) break;
-          if (globe)
-            gl.current?.easeTo({
-              center: [routeCamera.x, routeCamera.y],
-              zoom: 1.25,
-              duration: 460,
-            });
           await tweenCamera(routeCamera, 460, version);
         }
       } finally {
@@ -217,6 +223,7 @@ export default function TravelMap({
           attributionControl: { compact: true },
           center: [active?.lon ?? 20, active?.lat ?? 15],
           zoom: 1.2,
+          pitch: 22,
           style: {
             version: 8,
             sources: {
@@ -297,22 +304,10 @@ export default function TravelMap({
         map.on("load", () => {
           map!.setProjection({ type: "globe" });
           setCamera((current) => ({ ...current, z: map!.getZoom() }));
-          map!.addSource("traveller", {
-            type: "geojson",
-            data: { type: "FeatureCollection", features: [] },
-          });
-          map!.addLayer({
-            id: "traveller",
-            type: "symbol",
-            source: "traveller",
-            layout: {
-              "text-field": "✈",
-              "text-size": 24,
-              "text-allow-overlap": true,
-              "text-rotate": ["get", "bearing"],
-            },
-            paint: { "text-color": "#ffffff", "text-halo-color": "#087fd0", "text-halo-width": 2.5 },
-          });
+          const el = document.createElement("div");
+          el.className = "cinematic-marker";
+          traveller.current = new ml.Marker({ element: el, anchor: "center" });
+          markerMode.current = "";
           if (all) map!.setLayoutProperty("route", "visibility", "none");
           bump((v) => v + 1);
         });
@@ -328,6 +323,8 @@ export default function TravelMap({
     })();
     return () => {
       live = false;
+      traveller.current?.remove();
+      traveller.current = null;
       map?.remove();
       gl.current = null;
     };
@@ -347,22 +344,72 @@ export default function TravelMap({
     ]);
   }, [idx, ready, all, trip]);
   useEffect(() => {
-    const map = gl.current,
-      source = map?.getSource("traveller") as
-        | import("maplibre-gl").GeoJSONSource
-        | undefined;
-    if (!source || !active) return;
-    const next = trip.stops[idx + 1] || active,
-      t = overview ? 0 : legFraction(trip.stops, start, idx, time);
-    const lon = active.lon + (((next.lon - active.lon + 540) % 360) - 180) * t,
-      lat = active.lat + (next.lat - active.lat) * t;
-    source.setData({
-      type: "Feature",
-      properties: { bearing: Math.atan2((((next.lon - active.lon + 540) % 360) - 180) * Math.cos((active.lat * Math.PI) / 180), next.lat - active.lat) * 180 / Math.PI },
-      geometry: { type: "Point", coordinates: [lon, lat] },
-    });
-    if (playing) map?.setCenter([lon, lat]);
-  }, [time, idx, ready, overview, playing, active]);
+    const map = gl.current, marker = traveller.current;
+    if (!map || !marker || !active) return;
+    if (overview || all) {
+      marker.remove();
+      previousTime.current = null;
+      lastFollow.current = 0;
+      return;
+    }
+    const next = trip.stops[idx + 1] || active;
+    const t = legFraction(trip.stops, start, idx, time);
+    const moving = next !== active && t > 0;
+    const position = legPoint(active, next, t);
+    const mode = moving ? next.mode : "destination";
+    const key = moving ? mode : `${idx}:${active.city}:${active.country}`;
+    if (markerMode.current !== key) {
+      const element = marker.getElement();
+      element.replaceChildren();
+      if (moving) {
+        const Icon = vehicleIcons[next.mode] || MapPin;
+        element.innerHTML = renderToStaticMarkup(<Icon size={27} strokeWidth={2.4} />);
+        element.title = next.transportDetail || next.mode;
+        element.dataset.transport = next.mode;
+      } else {
+        const label = document.createElement("div");
+        label.className = "cinematic-arrival";
+        const name = document.createElement("strong");
+        name.textContent = `${flag(active.country)} ${active.city || active.country}`;
+        const country = document.createElement("small");
+        country.textContent = active.country;
+        label.append(name, country);
+        element.append(label);
+        element.title = active.city || active.country;
+        element.dataset.transport = "destino";
+      }
+      markerMode.current = key;
+    }
+    marker.setLngLat(position);
+    if (!marker.getElement().isConnected) marker.addTo(map);
+    if (moving && next.mode === "avión") {
+      const ahead = legPoint(active, next, Math.min(1, t + 0.005));
+      const a = map.project(position), b = map.project(ahead);
+      marker.setRotation(Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + 45);
+    } else marker.setRotation(0);
+    const changedTime = previousTime.current !== time;
+    previousTime.current = time;
+    if (playing) {
+      const now = performance.now();
+      const elapsed = lastFollow.current ? Math.min(100, now - lastFollow.current) : 16;
+      lastFollow.current = now;
+      const blend = 1 - Math.exp(-elapsed / 155);
+      const current = map.getCenter();
+      const delta = ((position[0] - current.lng + 540) % 360) - 180;
+      const targetZoom = followZoom(active, next, t);
+      map.jumpTo({
+        center: [current.lng + delta * blend, current.lat + (position[1] - current.lat) * blend],
+        zoom: map.getZoom() + (targetZoom - map.getZoom()) * blend,
+        pitch: map.getPitch() + ((targetZoom < 4 ? 18 : 42) - map.getPitch()) * blend,
+      });
+    } else {
+      // Pause holds the current camera; manual timeline changes focus the selected stop.
+      if (!lastFollow.current && changedTime) {
+        map.jumpTo({ center: position, zoom: followZoom(active, next, t), pitch: 35 });
+      }
+      lastFollow.current = 0;
+    }
+  }, [time, idx, ready, overview, playing, active, all, trip]);
   const drag = useRef<{
     x: number;
     y: number;
