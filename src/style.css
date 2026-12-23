@@ -1221,3 +1221,5 @@ dialog::backdrop {
 .cinematic-arrival strong { font-size: 13px; line-height: 1.25; }
 .cinematic-arrival small { font-size: 11px; color: #d1e6ef; }
 .gl-map .maplibregl-control-container { display: block; }
+.film-stage .map-stage { height:100%; width:100% }
+.road-credit { position:absolute;right:48px;bottom:5px;background:#081021bd;color:white;font-size:10px;padding:2px 5px }

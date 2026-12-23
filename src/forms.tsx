@@ -1,3 +1,4 @@
+import { calculateRoads, roadLegs } from "./roads";
 import {
   useEffect,
   useRef,
@@ -304,8 +305,10 @@ export function ExportForm({ trip }: { trip: Trip }) {
   const videoSupported =
     typeof window.MediaRecorder !== "undefined" &&
     typeof HTMLCanvasElement.prototype.captureStream === "function";
-  const [ratio, setRatio] = useState("16:9"),
-    [fields, setFields] = useState(["Días", "Países", "Kilómetros"]),
+  const [routing,setRouting] = useState(false);
+  const [roadStatus,setRoadStatus] = useState("");
+  const [ratio, setRatio] = useState("9:16"),
+    [fields, setFields] = useState(["Días", "Países", "Ciudades", "Kilómetros"]),
     [progress, setProgress] = useState(-1),
     [err, setErr] = useState("");
   return (
@@ -318,6 +321,14 @@ export function ExportForm({ trip }: { trip: Trip }) {
           ))}
         </select>
       </label>
+      {roadLegs(trip.stops).length > 0 && <>
+        <button type="button" disabled={routing || progress >= 0} onClick={async()=>{
+          setRouting(true);
+          try { await calculateRoads(trip.stops,setRoadStatus); }
+          finally { setRouting(false); }
+        }}>Calcular rutas de coche y moto</button>
+        <small>{roadStatus || "Envía las coordenadas de esos tramos a OSRM. Usa el perfil de coche para ambos. Los demás trazados son aproximados."}</small>
+      </>}
       <h3>Estadísticas en la animación</h3>
       <div className="checks">
         {["Días", "Países", "Ciudades", "Kilómetros"].map((s) => (
@@ -339,7 +350,7 @@ export function ExportForm({ trip }: { trip: Trip }) {
       </div>
       <button
         className="primary"
-        disabled={!videoSupported || progress >= 0 || !trip.stops.length}
+        disabled={routing || !videoSupported || progress >= 0 || !trip.stops.length}
         onClick={async () => {
           try {
             setProgress(0);

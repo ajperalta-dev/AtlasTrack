@@ -282,38 +282,77 @@ export async function makeVideo(
       weights.slice(0, i).reduce((sum, weight) => sum + weight, 0),
     ),
     totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
-  rec.start();
-  const start = performance.now();
-  await new Promise<void>((resolve) => {
-    function frame() {
-      const p = Math.min(1, (performance.now() - start) / 12000),
-        stage = p * totalWeight,
-        idx = Math.max(
-          0,
-          stageStarts.findLastIndex((value) => value <= stage),
-        ),
-        withinStop = Math.min(1, (stage - stageStarts[idx]) / weights[idx]),
-        nextDay = starts[idx + 1] ?? last,
-        t = starts[idx] + (nextDay - starts[idx]) * withinStop,
-        seen = trip.stops.slice(0, idx + 1);
-      const stop = trip.stops[idx],
-        next = trip.stops[idx + 1] || stop,
-        fraction = legFraction(trip.stops, starts, idx, t),
-        pulse = Math.sin(Math.PI * withinStop),
-        zoom = pulse * 0.95;
-      paint(
-        ctx,
-        w,
-        h,
-        trip,
-        t,
-        {
-          x: home.x + (stop.lon - home.x) * zoom,
-          y: home.y + (stop.lat - home.y) * zoom,
-          z: 1 + zoom,
-        },
-        false,
-      );
+  const { createRoot } = await import("react-dom/client");
+  const { createElement } = await import("react");
+  const { default: TravelMap } = await import("./TravelMap");
+  const host = document.createElement("div");
+  host.className = "film-stage";
+  host.style.cssText = "position:fixed;left:-10000px;top:0;width:"+w+"px;height:"+h+"px";
+  document.body.append(host);
+  const root = createRoot(host);
+  type Capture = (map: import("maplibre-gl").Map, marker: import("maplibre-gl").Marker) => void;
+  function render(t: number) {
+    return new Promise<void>((resolve, reject) => {
+      const timer = window.setTimeout(() => reject(Error("El globo 3D no pudo renderizarse. Comprueba WebGL y la conexión.")), 20000);
+      const capture: Capture = (map, marker) => {
+        clearTimeout(timer);
+        try {
+          ctx.drawImage(map.getCanvas(), 0, 0, w, h);
+          const icon = marker.getElement().querySelector("canvas");
+          const point = map.project(marker.getLngLat());
+          ctx.save();
+          ctx.shadowColor = "#00172b";
+          ctx.shadowBlur = 10;
+          if (icon) ctx.drawImage(icon, point.x-48, point.y-48, 96, 96);
+          else {
+            const element = marker.getElement();
+            const name = element.querySelector("strong")?.textContent || "";
+            ctx.font = "600 25px sans-serif";
+            const width = Math.min(w-64, ctx.measureText(name).width+52);
+            ctx.fillStyle = "#101820e8";
+            ctx.beginPath();
+            ctx.roundRect(point.x-width/2,point.y-102,width,84,16);
+            ctx.fill();
+            ctx.textAlign = "center";
+            ctx.fillStyle = "white";
+            ctx.fillText(name,point.x,point.y-66,width-28);
+            ctx.font = "19px sans-serif";
+            ctx.fillText(element.querySelector("small")?.textContent || "",point.x,point.y-36,width-28);
+          }
+          ctx.restore();
+          const shade = ctx.createLinearGradient(0,0,0,h);
+          shade.addColorStop(0,"#030912ef");
+          shade.addColorStop(.22,"transparent");
+          shade.addColorStop(.79,"transparent");
+          shade.addColorStop(1,"#030912ef");
+          ctx.fillStyle = shade;
+          ctx.fillRect(0,0,w,h);
+          resolve();
+        } catch (error) { reject(error); }
+      };
+      root.render(createElement(TravelMap, {trip,time:t,overview:false,playing:false,select:()=>{},capture}));
+    });
+  }
+  try {
+    await render(0);
+    rec.start();
+    let elapsed = 0;
+    const length = Math.max(5000, totalWeight * 1850);
+    while (true) {
+      const before = performance.now();
+      const p = Math.min(1, elapsed / length);
+      const stage = p * totalWeight;
+      const idx = Math.max(0,stageStarts.findLastIndex(value => value <= stage));
+      const within = Math.min(1,(stage-stageStarts[idx])/weights[idx]);
+      const end = starts[idx+1] ?? last;
+      const departure = Math.max(starts[idx], Math.min(end,starts[idx]+duration(trip.stops[idx]))-1);
+      const t = idx === trip.stops.length-1 ? starts[idx]+within*(end-starts[idx])
+        : within < .32 ? starts[idx]+(departure-starts[idx])*within/.32
+        : departure+(end-departure)*(within-.32)/.68;
+      const seen = trip.stops.slice(0, idx+1);
+      const stop = trip.stops[idx], next = trip.stops[idx+1] || stop;
+      const fraction = legFraction(trip.stops, starts, idx, t);
+      await render(t);
       ctx.fillStyle = "#e8f3f4";
       ctx.textAlign = "left";
       ctx.font = "600 30px sans-serif";
@@ -348,7 +387,7 @@ export async function makeVideo(
                 .size + " ciudades"
             : null,
           fields.includes("Kilómetros")
-            ? number(km(seen) + distance(stop, next) * fraction) + " km"
+            ? number(km(seen) + (stop.approximateLocation || next.approximateLocation ? 0 : distance(stop, next) * fraction)) + " km"
             : null,
         ]
           .filter(Boolean)
@@ -357,16 +396,20 @@ export async function makeVideo(
         h - 32,
         w - 60,
       );
+      ctx.font = "13px sans-serif";
+      ctx.fillStyle = "#dce3ed";
+      ctx.fillText("Imagery © Esri, Maxar, Earthstar Geographics, GIS User Community · © OpenStreetMap / OSRM",30,h-10,w-60);
       update(Math.round(p * 100));
-      if (p < 1) requestAnimationFrame(frame);
-      else resolve();
+      await new Promise(requestAnimationFrame);
+      if (p === 1) break;
+      elapsed += Math.min(140, performance.now()-before);
     }
-    frame();
-  });
-  rec.stop();
-  try {
+    rec.stop();
     return await done;
   } finally {
-    stream.getTracks().forEach((t) => t.stop());
+    if (rec.state !== "inactive") rec.stop();
+    root.unmount();
+    host.remove();
+    stream.getTracks().forEach(track => track.stop());
   }
 }

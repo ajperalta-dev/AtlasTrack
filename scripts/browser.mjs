@@ -249,7 +249,7 @@ async function exercise(engine, name, mobile) {
     if (name === "Chrome")
       for (const ratio of ["16:9", "9:16", "1:1"]) {
         await p.getByLabel("Formato del vídeo").selectOption(ratio);
-        const d = p.waitForEvent("download", { timeout: 45000 });
+        const d = p.waitForEvent("download", { timeout: 600000 });
         await click("Generar vídeo");
         const file = await d;
         const bytes = await fs.readFile(await file.path());

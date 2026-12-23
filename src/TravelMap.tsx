@@ -1,3 +1,4 @@
+import { road, along } from "./roads";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -9,17 +10,17 @@ import {
   Map as MapIcon,
   Globe2,
   Navigation2,
-  Plane, Motorbike, CarFront, TrainFront, Ship, Footprints, MapPin,
+
 } from "lucide-react";
 import { paint, project, home, terrain, boundaries } from "./cartography";
 import { type Trip, type Stop, frameOffsets, refs, legFraction, distance, flag } from "./data";
-import { renderToStaticMarkup } from "react-dom/server";
+import { vehicle } from "./vehicle";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as GLMap, Marker } from "maplibre-gl";
 
-const vehicleIcons = { avión: Plane, moto: Motorbike, coche: CarFront, tren: TrainFront, barco: Ship, caminata: Footprints, "sin registrar": MapPin };
-
 function legPoint(a: Stop, b: Stop, t: number): [number, number] {
+  const path = road(a,b);
+  if (path) return along(path,t);
   const delta = ((b.lon - a.lon + 540) % 360) - 180;
   const lift = b.mode === "avión" ? Math.min(16, Math.abs(delta) * 0.1) : 0;
   return [a.lon + delta * t, Math.max(-85, Math.min(85, a.lat + (b.lat - a.lat) * t + Math.sin(Math.PI * t) * lift))];
@@ -36,7 +37,7 @@ function curvedRoute(stops: Trip["stops"]) {
   const features = [];
   for (let i = 1; i < stops.length; i++) {
     const a = stops[i - 1], b = stops[i];
-    const coords = Array.from({ length: 65 }, (_, n) => legPoint(a, b, n / 64));
+    const coords = road(a,b)?.points ?? Array.from({ length: 65 }, (_, n) => legPoint(a, b, n / 64));
     features.push({ type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: coords } });
   }
   return { type: "FeatureCollection" as const, features };
@@ -48,6 +49,7 @@ type Props = {
   playing: boolean;
   select: (i: number) => void;
   all?: boolean;
+  capture?: (map: GLMap, marker: Marker) => void;
 };
 export default function TravelMap({
   trip,
@@ -56,11 +58,21 @@ export default function TravelMap({
   playing,
   select,
   all = false,
+  capture,
 }: Props) {
   const box = useRef<HTMLDivElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
     glBox = useRef<HTMLDivElement>(null),
     gl = useRef<GLMap | null>(null);
+  useEffect(() => {
+    function refresh() {
+      const source = gl.current?.getSource("route") as import("maplibre-gl").GeoJSONSource | undefined;
+      source?.setData(curvedRoute(trip.stops));
+      bump(v=>v+1);
+    }
+    window.addEventListener("atlas-roads",refresh);
+    return () => window.removeEventListener("atlas-roads",refresh);
+  },[trip]);
   const [inspected, inspect] = useState("");
   const traveller = useRef<Marker | null>(null);
   const markerMode = useRef("");
@@ -220,6 +232,7 @@ export default function TravelMap({
         ml.setWorkerUrl(workerUrl);
         map = new ml.Map({
           container: glBox.current!,
+          canvasContextAttributes: { preserveDrawingBuffer: Boolean(capture) },
           attributionControl: { compact: true },
           center: [active?.lon ?? 20, active?.lat ?? 15],
           zoom: 1.2,
@@ -357,13 +370,15 @@ export default function TravelMap({
     const moving = next !== active && t > 0;
     const position = legPoint(active, next, t);
     const mode = moving ? next.mode : "destination";
-    const key = moving ? mode : `${idx}:${active.city}:${active.country}`;
+    const ahead = legPoint(active, next, Math.min(1, t + 0.005));
+    const a = map.project(position), b = map.project(ahead);
+    const angle = Math.atan2(b.y - a.y, b.x - a.x);
+    const key = moving ? mode + Math.round(angle * 40) : `${idx}:${active.city}:${active.country}`;
     if (markerMode.current !== key) {
       const element = marker.getElement();
       element.replaceChildren();
       if (moving) {
-        const Icon = vehicleIcons[next.mode] || MapPin;
-        element.innerHTML = renderToStaticMarkup(<Icon size={27} strokeWidth={2.4} />);
+        element.append(vehicle(next.mode, angle));
         element.title = next.transportDetail || next.mode;
         element.dataset.transport = next.mode;
       } else {
@@ -382,13 +397,15 @@ export default function TravelMap({
     }
     marker.setLngLat(position);
     if (!marker.getElement().isConnected) marker.addTo(map);
-    if (moving && next.mode === "avión") {
-      const ahead = legPoint(active, next, Math.min(1, t + 0.005));
-      const a = map.project(position), b = map.project(ahead);
-      marker.setRotation(Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + 45);
-    } else marker.setRotation(0);
     const changedTime = previousTime.current !== time;
     previousTime.current = time;
+    if (capture) {
+      const zoom = followZoom(active, next, t);
+      map.jumpTo({ center: position, zoom, pitch: 18 + 24 * Math.min(1, zoom / 8.5) });
+      map.once("render", () => capture(map, marker));
+      map.triggerRepaint();
+      return;
+    }
     if (playing) {
       const now = performance.now();
       const elapsed = lastFollow.current ? Math.min(100, now - lastFollow.current) : 16;
@@ -398,9 +415,9 @@ export default function TravelMap({
       const delta = ((position[0] - current.lng + 540) % 360) - 180;
       const targetZoom = followZoom(active, next, t);
       map.jumpTo({
-        center: [current.lng + delta * blend, current.lat + (position[1] - current.lat) * blend],
+        center: moving ? position : [current.lng + delta * blend, current.lat + (position[1] - current.lat) * blend],
         zoom: map.getZoom() + (targetZoom - map.getZoom()) * blend,
-        pitch: map.getPitch() + ((targetZoom < 4 ? 18 : 42) - map.getPitch()) * blend,
+        pitch: map.getPitch() + ((18 + 24 * targetZoom / 8.5) - map.getPitch()) * blend,
       });
     } else {
       // Pause holds the current camera; manual timeline changes focus the selected stop.
@@ -409,7 +426,7 @@ export default function TravelMap({
       }
       lastFollow.current = 0;
     }
-  }, [time, idx, ready, overview, playing, active, all, trip]);
+  }, [time, idx, ready, overview, playing, active, all, trip, capture]);
   const drag = useRef<{
     x: number;
     y: number;
@@ -499,6 +516,7 @@ export default function TravelMap({
         }}
       />
       {globe && <div className="gl-map" ref={glBox} />}
+      {globe && trip.stops.some((b,i)=>i>0 && road(trip.stops[i-1],b)) && <small className="road-credit">© OpenStreetMap · OSRM</small>}
       <div className="map-badge">
         <i /> MAPA DE RUTA
       </div>
