@@ -73,21 +73,22 @@ test("Importación JSON conserva coordenadas, notas y transporte", () => {
   assert.equal(a.stops[0].transportDetail, "AVE directo desde Barcelona");
   assert.equal(a.stops[0].city, "Madrid");
 });
-test("El itinerario 2026 conserva las 78 paradas y sus 360 días corridos", () => {
+test("El itinerario 2026 conserva los 365 días y los loops detallados", () => {
   const detailed = importTrip(
     fs.readFileSync("public/itinerario_2026_detallado.json", "utf8"),
     "itinerario_2026_detallado.json",
   );
-  assert.equal(detailed.stops.length, 78);
-  assert.equal(totalDays(detailed.stops), 360);
+  assert.equal(detailed.stops.length, 94);
+  assert.equal(totalDays(detailed.stops), 365);
   assert.equal(detailed.stops[0].arrival, "2026-01-01");
-  assert.equal(detailed.stops.at(-1)?.departure, "2026-12-26");
+  assert.equal(detailed.stops.at(-1)?.departure, "2026-12-31");
   assert.equal(detailed.stops.at(-1)?.city, "Mendoza");
   assert.equal(detailed.stops[0].transportDetail, "Ferry / lancha rápida en golfo de Tailandia");
   assert.ok(detailed.stops.every((stop) => stop.transportDetail));
   assert.ok(detailed.stops.every((stop) => Number.isFinite(stop.lat) && Number.isFinite(stop.lon)));
-  assert.ok(detailed.stops.some((stop) => stop.cityUnassigned && stop.approximateLocation));
-  assert.equal(detailed.stops.reduce((sum, stop) => sum + stop.days, 0), 360);
+  assert.ok(detailed.stops.some((stop) => stop.city === "Darma Valley" && stop.approximateLocation));
+  assert.deepEqual(detailed.stops.filter((stop) => ["Kalpetta", "Ooty", "Valparai", "Munnar", "Kodaikanal", "Madikeri"].includes(stop.city)).map((stop) => stop.city), ["Kalpetta", "Ooty", "Valparai", "Munnar", "Kodaikanal", "Madikeri", "Kalpetta"]);
+  assert.equal(detailed.stops.reduce((sum, stop) => sum + stop.days, 0), 365);
 });
 test("CSV entrecomillado, nombres en español y campos inválidos", () => {
   const t = importTrip('pais,ciudad,dias\nEspaña,"Madrid, centro",2', "x.csv");

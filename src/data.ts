@@ -25,7 +25,7 @@ export type Stop = {
   notes: string;
   media: Media[];
 };
-export type Trip = { id: string; title: string; year: number; stops: Stop[] };
+export type Trip = { id: string; title: string; year: number; seedRevision?: string; stops: Stop[] };
 export const modes: Mode[] = [
   "sin registrar",
   "avión",

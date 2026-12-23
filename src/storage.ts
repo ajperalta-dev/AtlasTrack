@@ -42,11 +42,16 @@ async function includeDetailedSeed(list: Trip[]) {
         item.stops.at(-1)?.city === "Mendoza"
       ),
   );
-  if (remaining.some((trip) => trip.id === detailedTripId)) return remaining;
   const res = await fetch("/itinerario_2026_detallado.json");
   if (!res.ok) throw Error("No se pudo cargar el itinerario detallado de 2026.");
   const trip = (await res.json()) as Trip;
-  return [...remaining, trip];
+  const current = remaining.find(item => item.id === detailedTripId);
+  if (current?.seedRevision === trip.seedRevision) return remaining;
+  const updated = current
+    ? remaining.map(item => item.id === detailedTripId ? trip : item)
+    : [...remaining, trip];
+  if (current) await saveTrips(updated);
+  return updated;
 }
 export async function saveTrips(trips: Trip[]) {
   const d = await db;

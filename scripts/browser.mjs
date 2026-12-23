@@ -32,8 +32,8 @@ async function exercise(engine, name, mobile) {
   try {
     await p.goto(origin);
     await p.getByRole("heading", { name: "De Tailandia a Mendoza" }).waitFor();
-    assert.equal(await p.locator(".metric-val").first().innerText(), "360");
-    assert.equal(await p.locator(".stop").count(), 78);
+    assert.equal(await p.locator(".metric-val").first().innerText(), "365");
+    assert.equal(await p.locator(".stop").count(), 94);
     assert.ok(
       await p.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -244,7 +244,7 @@ async function exercise(engine, name, mobile) {
     assert.equal(
       JSON.parse(await fs.readFile(await (await json).path(), "utf8")).stops
         .length,
-      78,
+      94,
     );
     if (name === "Chrome")
       for (const ratio of ["16:9", "9:16", "1:1"]) {

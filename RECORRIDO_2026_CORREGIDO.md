@@ -1,0 +1,98 @@
+# Recorrido 2026 corregido
+
+Calendario inclusivo y continuo del 1 de enero al 31 de diciembre de 2026 (365 días). Los loops de moto están desglosados por ciudades.
+
+- Koh Tao: 4 días · 1 ene–4 ene 2026 · Ferry / lancha rápida en golfo de Tailandia · Buceo, calas y aclimatación inicial.
+- Koh Phangan: 5 días · 5 ene–9 ene 2026 · Ferry corto desde Koh Tao · Playas, selva interior y transición insular.
+- Koh Samui: 1 día · 10 ene 2026 · Ferry / catamarán desde Koh Phangan · Escala/enlace hacia el continente.
+- Khao Sok: 4 días · 11 ene–14 ene 2026 · Ferry a continente + bus/minivan al parque · Selva tropical, lago Cheow Lan y fauna.
+- Koh Lanta: 11 días · 15 ene–25 ene 2026 · Minivan/bus a Krabi + ferry/balsa a Koh Lanta · Base larga en el mar de Andamán.
+- Koh Phi Phi: 3 días · 26 ene–28 ene 2026 · Ferry desde Koh Lanta · Acantilados, miradores y excursiones náuticas.
+- Krabi: 2 días · 29 ene–30 ene 2026 · Ferry desde Koh Phi Phi · Punto de enlace costero y logística.
+- Tonsai: 3 días · 31 ene–2 feb 2026 · Longtail boat desde Railay/Krabi · Escalada y bahía encajada.
+- Phuket: 14 días · 3 feb–16 feb 2026 · Longtail + ferry/minivan hacia Phuket · Cierre tailandés y preparativos de cruce sur.
+- Kuala Perlis: 1 día · 17 feb 2026 · Bus/minivan transfronterizo desde Tailandia · Paso terrestre/puerto de embarque.
+- Langkawi: 10 días · 18 feb–27 feb 2026 · Ferry desde terminal de Kuala Perlis · Archipiélago malasio antes del vuelo a India. Marcador aproximado de esta parada o ruta compuesta. La lista no distribuye días por cada ciudad.
+- Bengaluru: 2 días · 28 feb–1 mar 2026 · Vuelo internacional de llegada · Recepción, SIM/logística y arranque en India.
+- Kalpetta: 1 día · 2 mar 2026 · Ghats Occidentales · inicio
+- Ooty: 1 día · 3 mar 2026 · Ghats Occidentales · día 2
+- Valparai: 1 día · 4 mar 2026 · Ghats Occidentales · día 3
+- Munnar: 1 día · 5 mar 2026 · Ghats Occidentales · día 4
+- Kodaikanal: 1 día · 6 mar 2026 · Ghats Occidentales · día 5
+- Madikeri: 1 día · 7 mar 2026 · Ghats Occidentales · día 6
+- Kalpetta: 2 días · 8 mar–9 mar 2026 · Cierre del circuito de ~1.310 km · 2 días
+- Kannur: 2 días · 10 mar–11 mar 2026 · Moto / tren regional desde Kerala/Karnataka · Costa de Malabar y cultura local.
+- Gokarna: 2 días · 12 mar–13 mar 2026 · Tren/bus o moto por la costa de Karnataka · Playas y templos costeros.
+- Goa: 4 días · 14 mar–17 mar 2026 · Tren/bus o moto hacia el norte por la costa · Pausa costera y transición. Marcador aproximado de esta parada o ruta compuesta. La lista no distribuye días por cada ciudad.
+- Mumbai: 2 días · 18 mar–19 mar 2026 · Tren nocturno o vuelo/bus desde Goa · Metrópoli y enlace ferroviario al norte.
+- Agra: 2 días · 20 mar–21 mar 2026 · Tren de larga distancia · Patrimonio mogol y escala en ruta.
+- Varanasi: 4 días · 22 mar–25 mar 2026 · Tren nocturno · Ghats del Ganges y vida ritual.
+- Rishikesh: 1 día · 26 mar 2026 · Inicio del circuito
+- Chopta: 1 día · 27 mar 2026 · Uttarakhand · día 2
+- Kausani: 1 día · 28 mar 2026 · Uttarakhand · día 3
+- Munsyari: 2 días · 29 mar–30 mar 2026 · Base de Panchachuli · 2 días
+- Jauljibi: 1 día · 31 mar 2026 · Confluencia de valles
+- Darma Valley: 2 días · 1 abr–2 abr 2026 · Darma / Panchachuli · 2 días · Darma / Panchachuli · 2 días
+- Rishikesh: 2 días · 3 abr–4 abr 2026 · Regreso y cierre · 2 días
+- Rishikesh / Tapovan (transición + YTT 6–29 abr + post-YTT hasta 3 may): 29 días · 5 abr–3 may 2026 · Moto / bus local + estancia formativa · Formación 200h YTT (6–29 abr) y cierre en el Ganges.
+- Gorakhpur: 1 día · 4 may 2026 · Tren/bus hacia la frontera de Nepal · Último enlace indio del tramo 1.
+- Sunauli (cruce fronterizo): 1 día · 5 may 2026 · Bus/auto a frontera + cruce a pie · Entrada a Nepal.
+- Pokhara: 6 días · 6 may–11 may 2026 · Bus turístico / local · Base de aclimatación y permisos de trekking.
+- Trekking Annapurna Base Camp (ABC) y Poon Hill: 12 días · 12 may–23 may 2026 · A pie / senderismo de altura + jeep/bus local · Travesía de alta montaña. Marcador aproximado de esta parada o ruta compuesta. La lista no distribuye días por cada ciudad.
+- Kathmandu: 9 días · 24 may–1 jun 2026 · Bus turístico / vuelo doméstico · Valle de Katmandú, descanso post-trek y gestiones.
+- Bhaktapur: 3 días · 2 jun–4 jun 2026 · Bus local / taxi desde Kathmandu · Casco histórico antes del regreso por tierra.
+- Tránsito terrestre (bus/tren) + Dharamsala / Dharamkot / Bhagsu: 12 días · 5 jun–16 jun 2026 · Cruce terrestre (bus/tren) + bus de montaña · Reingreso a India y altura en Himachal. Marcador aproximado de esta parada o ruta compuesta. La lista no distribuye días por cada ciudad.
+- Manali: 3 días · 17 jun–19 jun 2026 · Bus de montaña / ruta por Himachal · Preparación de moto y aclimatación.
+- Ruta en moto Manali → Leh → regreso: 9 días · 20 jun–28 jun 2026 · Moto (alta montaña / puertos del Himalaya) · Ladakh y retorno hacia las planicies. Marcador aproximado de esta parada o ruta compuesta. La lista no distribuye días por cada ciudad.
+- Delhi: 2 días · 29 jun–30 jun 2026 · Bus/moto de regreso + vuelo internacional · Cierre del tramo 2 y salida aérea.
+- Hong Kong: 3 días · 1 jul–3 jul 2026 · Vuelo internacional de llegada · Entrada a China/región administrativa.
+- Shenzhen: 2 días · 4 jul–5 jul 2026 · MTR / tren de alta velocidad transfronterizo · Enlace urbano del delta.
+- Macao: 1 día · 6 jul 2026 · Ferry / puente HZMB · Visita de un día.
+- Zhuhai: 1 día · 7 jul 2026 · Paso terrestre / bus local · Conexión costera hacia Guangxi.
+- Guilin: 2 días · 8 jul–9 jul 2026 · Tren de alta velocidad (HSR) · Puerta al paisaje kárstico.
+- Yangshuo: 3 días · 10 jul–12 jul 2026 · Bus/auto o crucero fluvial por el río Li · Valles y senderos kársticos.
+- Fenghuang: 2 días · 13 jul–14 jul 2026 · Tren HSR + bus/auto · Pueblo sobre pilotes y transición a Hunan.
+- Furong: 1 día · 15 jul 2026 · Tren / bus regional · Cascada y escala de ruta.
+- Wulingyuan / Zhangjiajie: 3 días · 16 jul–18 jul 2026 · Tren/bus + transporte interno del parque · Pilares de arenisca y teleféricos. Marcador aproximado de esta parada o ruta compuesta. La lista no distribuye días por cada ciudad.
+- Chongqing: 3 días · 19 jul–21 jul 2026 · Tren de alta velocidad (HSR) · Megaciudad fluvial y miradores.
+- Montañas Wudang (Tai Chi / Qi Gong / Kung Fu): 6 días · 22 jul–27 jul 2026 · Tren HSR + bus/taxi de montaña · Práctica intensiva de artes internas. Marcador aproximado de esta parada o ruta compuesta. La lista no distribuye días por cada ciudad.
+- Shiyan: 1 día · 28 jul 2026 · Bus/tren corto desde Wudang · Enlace regional.
+- Wuhan: 2 días · 29 jul–30 jul 2026 · Tren de alta velocidad (HSR) · Nudo ferroviario sobre el Yangtsé.
+- Beijing (Ciudad Prohibida y Gran Muralla): 4 días · 31 jul–3 ago 2026 · Tren de alta velocidad (HSR) · Patrimonio imperial y tramos de muralla.
+- Shanghai: 5 días · 4 ago–8 ago 2026 · Tren de alta velocidad (HSR) · Cierre urbano en China.
+- Ajuste / tránsitos / días no asignados: 9 días · 9 ago–17 ago 2026 · Conexiones ferroviarias/aéreas y colchón de itinerario · Margen para compensar el desfase de fechas del tramo chino. Ubicación sin asignar; marcador aproximado al centro del país. No se cuenta como ciudad.
+- Barcelona: 9 días · 18 ago–26 ago 2026 · Vuelo intercontinental de regreso · Reencuentro con base en Cataluña.
+- Lisboa: 4 días · 27 ago–30 ago 2026 · Vuelo o tren/bus peninsular · Escala atlántica.
+- Madrid: 2 días · 31 ago–1 sep 2026 · Vuelo/tren desde Lisboa · Enlace interior.
+- Barcelona: 7 días · 2 sep–8 sep 2026 · AVE / tren de alta velocidad · Preparativos de moto y logística.
+- Girona / Cap de Creus / Garrotxa: 1 día · 9 sep 2026 · Moto · Salida mediterránea del loop pirenaico.
+- Ripoll / Cerdanya / La Seu d’Urgell: 1 día · 10 sep 2026 · Moto · Alta montaña catalana.
+- Vielha / Valle de Arán: 1 día · 11 sep 2026 · Moto · Puertos y valles occidentales.
+- Aínsa / Ordesa / Jaca: 1 día · 12 sep 2026 · Moto · Pirineo aragonés.
+- Paso pirenaico / País Vasco francés: 1 día · 13 sep 2026 · Moto · cruce fronterizo hacia Francia · Paso de la ruta Transpirenaica.
+- Isaba / Roncesvalles / Baztán: 1 día · 14 sep 2026 · Moto · Transición navarra hacia el Atlántico.
+- Biarritz: 1 día · 15 sep 2026 · Moto · cruce y cierre transpirenaico · Cierre atlántico de la ruta.
+- Pamplona: 6 días · 16 sep–21 sep 2026 · Moto · Base norteña y recuperación.
+- Barcelona: 2 días · 22 sep–23 sep 2026 · Moto / carretera · Rutas cortas y embarque.
+- Ibiza: 13 días · 24 sep–6 oct 2026 · Ferry con moto desde Barcelona · Estancia insular en moto.
+- Barcelona: 3 días · 7 oct–9 oct 2026 · Ferry con moto de regreso · Cierre en base antes del cruce a Francia/Europa.
+- Bratislava: 2 días · 10 oct–11 oct 2026 · Vuelo / tren / bus regional · Entrada a Europa Central/Este.
+- Berlín: 4 días · 12 oct–15 oct 2026 · Tren / bus de larga distancia · Escala urbana.
+- Chișinău: 5 días · 16 oct–20 oct 2026 · Vuelo / bus internacional · Base moldava.
+- Tiraspol: 2 días · 21 oct–22 oct 2026 · Bus / marshrutka · Excursión/tramo local.
+- Târgu Mureș: 5 días · 23 oct–27 oct 2026 · Bus / tren internacional · Transilvania central.
+- Sighișoara: 2 días · 28 oct–29 oct 2026 · Tren / bus regional · Ciudadela histórica.
+- Sibiu: 3 días · 30 oct–1 nov 2026 · Tren / bus regional · Sur de Transilvania.
+- Bucarest: 3 días · 2 nov–4 nov 2026 · Tren / bus · Enlace hacia los Balcanes.
+- Sofía: 2 días · 5 nov–6 nov 2026 · Bus / tren transfronterizo · Capital búlgara.
+- Skopie / Cañón de Matka: 3 días · 7 nov–9 nov 2026 · Bus / auto · Valle y cañón.
+- Vranje: 2 días · 10 nov–11 nov 2026 · Bus / auto · Paso sur serbio.
+- Prizren: 2 días · 12 nov–13 nov 2026 · Bus / auto · Casco histórico y montañas.
+- Shkodër: 3 días · 14 nov–16 nov 2026 · Bus / auto · Norte albanés y lago.
+- Kotor: 4 días · 17 nov–20 nov 2026 · Bus / auto · Tramo de Montenegro en la bahía de Kotor.
+- Ljubljana: 8 días · 21 nov–28 nov 2026 · Estancia en Eslovenia · 21–28 nov
+- Barcelona: 2 días · 29 nov–30 nov 2026 · Base en Barcelona · 29–30 nov
+- Madrid: 2 días · 1 dic–2 dic 2026 · Madrid · 1–2 dic
+- São Paulo: 8 días · 3 dic–10 dic 2026 · 7 días en São Paulo y 1 día de ajuste · hasta el 10 dic
+- Tránsito / vuelo a Mendoza: 1 día · 11 dic 2026 · Día de tránsito a Argentina
+- Mendoza: 20 días · 12 dic–31 dic 2026 · Cierre de año en Cuyo · hasta el 31 dic
