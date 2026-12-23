@@ -13,6 +13,20 @@ import {
 import { paint, project, home, terrain, boundaries } from "./cartography";
 import { type Trip, frameOffsets, refs, legFraction } from "./data";
 import type { Map as GLMap } from "maplibre-gl";
+function curvedRoute(stops: Trip["stops"]) {
+  const features = [];
+  for (let i = 1; i < stops.length; i++) {
+    const a = stops[i - 1], b = stops[i];
+    let delta = ((b.lon - a.lon + 540) % 360) - 180;
+    const coords: [number, number][] = [];
+    for (let n = 0; n <= 32; n++) {
+      const t = n / 32;
+      coords.push([a.lon + delta * t, a.lat + (b.lat - a.lat) * t + Math.sin(Math.PI * t) * Math.min(16, Math.abs(delta) * 0.1)]);
+    }
+    features.push({ type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: coords } });
+  }
+  return { type: "FeatureCollection" as const, features };
+}
 type Props = {
   trip: Trip;
   time: number;
@@ -41,7 +55,7 @@ export default function TravelMap({
     wasPlaying = useRef(false);
   const [size, setSize] = useState([800, 420]),
     [camera, setCamera] = useState(home),
-    [globe, setGlobe] = useState(false),
+    [globe, setGlobe] = useState(true),
     [full, setFull] = useState(false),
     [ready, bump] = useState(0),
     [err, setErr] = useState("");
@@ -200,22 +214,26 @@ export default function TravelMap({
         ml.setWorkerUrl(workerUrl);
         map = new ml.Map({
           container: glBox.current!,
-          attributionControl: false,
+          attributionControl: { compact: true },
           center: [active?.lon ?? 20, active?.lat ?? 15],
           zoom: 1.2,
           style: {
             version: 8,
             sources: {
+              imagery: {
+                type: "raster",
+                tiles: [
+                  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                ],
+                tileSize: 256,
+                attribution: "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community",
+                maxzoom: 19,
+              },
               world: { type: "geojson", data: "/world.json" },
               route: {
                 type: "geojson",
                 data: {
-                  type: "Feature",
-                  properties: {},
-                  geometry: {
-                    type: "LineString",
-                    coordinates: trip.stops.map((p) => [p.lon, p.lat]),
-                  },
+                  ...curvedRoute(trip.stops),
                 },
               },
               points: {
@@ -234,15 +252,22 @@ export default function TravelMap({
               {
                 id: "ocean",
                 type: "background",
-                paint: { "background-color": "#0d1b29" },
+                paint: { "background-color": "#05090d" },
+              },
+              {
+                id: "satellite",
+                type: "raster",
+                source: "imagery",
+                paint: { "raster-saturation": -0.12, "raster-contrast": 0.08, "raster-brightness-max": 0.83, "raster-brightness-min": 0.08 },
               },
               {
                 id: "land",
                 type: "fill",
                 source: "world",
                 paint: {
-                  "fill-color": "#354b5a",
-                  "fill-outline-color": "#586a76",
+                  "fill-color": "rgba(27, 170, 148, 0.24)",
+                  "fill-opacity": 0.28,
+                  "fill-outline-color": "rgba(236, 245, 247, 0.68)",
                 },
               },
               {
@@ -250,37 +275,43 @@ export default function TravelMap({
                 type: "line",
                 source: "route",
                 paint: {
-                  "line-color": "#56d8c5",
-                  "line-width": 2,
-                  "line-dasharray": [2, 2],
+                  "line-color": "#24a9ff",
+                  "line-width": 2.8,
+                  "line-blur": 0.25,
+                  "line-opacity": 0.95,
                 },
               },
               {
                 id: "points",
                 type: "circle",
                 source: "points",
-                paint: { "circle-radius": 4, "circle-color": "#8beed9" },
+                paint: { "circle-radius": 3.4, "circle-color": "#f4fbff", "circle-stroke-width": 1.2, "circle-stroke-color": "#168ee8" },
               },
             ],
           },
         });
         gl.current = map;
+        map.on("zoom", () => {
+          if (live) setCamera((current) => ({ ...current, z: map!.getZoom() }));
+        });
         map.on("load", () => {
           map!.setProjection({ type: "globe" });
+          setCamera((current) => ({ ...current, z: map!.getZoom() }));
           map!.addSource("traveller", {
             type: "geojson",
             data: { type: "FeatureCollection", features: [] },
           });
           map!.addLayer({
             id: "traveller",
-            type: "circle",
+            type: "symbol",
             source: "traveller",
-            paint: {
-              "circle-radius": 7,
-              "circle-color": "#8af6dd",
-              "circle-stroke-width": 3,
-              "circle-stroke-color": "#417e73",
+            layout: {
+              "text-field": "✈",
+              "text-size": 24,
+              "text-allow-overlap": true,
+              "text-rotate": ["get", "bearing"],
             },
+            paint: { "text-color": "#ffffff", "text-halo-color": "#087fd0", "text-halo-width": 2.5 },
           });
           if (all) map!.setLayoutProperty("route", "visibility", "none");
           bump((v) => v + 1);
@@ -311,8 +342,8 @@ export default function TravelMap({
     map.setPaintProperty("land", "fill-color", [
       "case",
       ["in", ["to-string", ["id"]], ["literal", ids]],
-      "#29695f",
-      "#354b5a",
+      "rgba(24, 172, 147, 0.48)",
+      "rgba(0, 0, 0, 0)",
     ]);
   }, [idx, ready, all, trip]);
   useEffect(() => {
@@ -327,7 +358,7 @@ export default function TravelMap({
       lat = active.lat + (next.lat - active.lat) * t;
     source.setData({
       type: "Feature",
-      properties: {},
+      properties: { bearing: Math.atan2((((next.lon - active.lon + 540) % 360) - 180) * Math.cos((active.lat * Math.PI) / 180), next.lat - active.lat) * 180 / Math.PI },
       geometry: { type: "Point", coordinates: [lon, lat] },
     });
     if (playing) map?.setCenter([lon, lat]);
